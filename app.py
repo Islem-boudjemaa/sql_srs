@@ -5,7 +5,7 @@ import duckdb
 import pandas as pd
 import streamlit as st
 
-CSV= """
+CSV = """
 beverage,price
 orange juice,2.5
 Expresso,2
