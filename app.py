@@ -2,6 +2,7 @@
 
 import duckdb
 import streamlit as st
+import ast # IL permet de rendre notre doc comme une liste et non pas une string et donc notre boucle for fonctionne good
 
 con = duckdb.connect(database="data/exercises_sql_tables.duckdb", read_only=False)
 
@@ -15,7 +16,7 @@ con = duckdb.connect(database="data/exercises_sql_tables.duckdb", read_only=Fals
 with st.sidebar:
     theme = st.selectbox(
         "What would you like to review?",
-        ("cross_joins", "GroupBy", "Windows functions"),
+        ("cross_joins", "GroupBy", "Windows_functions"),
         index=None,
         placeholder="Select a theme",
     )
@@ -29,9 +30,9 @@ query = st.text_area(
     label="Votre code sql ici", key="user_input"
 )  # le text au dessus de l'input ainsi que la barre ou on écris
 #
-# if query:
-#     result = duckdb.sql(query).df()
-#     st.dataframe(result)
+if query:
+    result = con.execute(query).df() #SI on ne mets pas con.execute il dira bdd introuvable
+    st.dataframe(result)
 #
 #     if len(result.columns) != len(
 #         solution_df.columns  # On compare resultat. column à sokution.column
@@ -59,18 +60,26 @@ query = st.text_area(
 #         # la ligne 59
 #         # 'st.dataframe(result.compare(solution_df))
 #
-# tab2, tab3 = st.tabs(["Tables", "Solution"])  # ceci est les onglets
-#
-#
-# with tab2:
-#     st.write(
-#         "table: beverages"
-#     )  # Nous permet d'avoir une entete au dessus de notre table
-#     st.dataframe(beverages)  # AFfiche la table
+tab2, tab3 = st.tabs(["Tables", "Solution"])  # ceci est les onglets
+
+
+with tab2:
+    # st.write(exercise. loc[0, "tables"]) #"LOC" prend deux paramètres qui sont le numéro de la ligne ainsi que la colonne
+    # print(exercise.loc[0, "tables"])
+    exercise_tables = ast.literal_eval(exercise.loc[0, "tables"])
+    #print(type(exercise_tables))
+    for table in exercise_tables:
+        st.write(f"table: {table}")  # Nous permet d'avoir une entete au dessus de notre table
+        df_table = con.execute(f"SELECT * FROM {table} ").df()
+        # Le faite d'avoir mis le fstring sur table nous permet d'automatiser en fonction de table si c'est beverages ou food_items et affiche la table en fonction du choix
+        st.dataframe(df_table)  # AFfiche la table
 #     st.write("table: food_items")
 #     st.dataframe(food_items)
 #     st.write("expected:")
 #     st.dataframe(solution_df)
 #
-# with tab3:
-#     st.write(ANSWER_STR)
+with tab3:
+     exercise_name = exercise.loc[0, "exercise_name"]
+     with open(f"answers/{exercise_name}.sql", "r") as f :
+         answer = f.read()
+     st.write(answer)

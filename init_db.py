@@ -14,10 +14,11 @@ con = duckdb.connect(database="data/exercises_sql_tables.duckdb", read_only=Fals
 #     "key" : "valeur"
 # }
 data = {
-    "theme" : ["cross_joins" , "window_function"],
+    "theme" : ["cross_joins" , "window_functions"],
     "exercise_name" : ["beverages_and_food" , 'simple_window'],
     "tables" : [["beverages", "food_items" ], "simple_winwdow"],
-    "Last_reviewed" : ["1970-01-01" , "1979-01-01"]
+    "Last_reviewed" : ["1970-01-01" , "1979-01-01"],
+
 
 }
 
